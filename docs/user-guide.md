@@ -54,11 +54,11 @@ Install **HelixHarness** for everyday development. Add **helixharness-platform**
 | Real version evaluation | Platform dependencies, a working Codex execution environment, model credentials, accessible Git repositories, and the build/test tools required by each Case |
 | Frontend previews and visual verification | Your project's Node.js, package manager, and browser tools; configure design services as needed |
 
-The terminal examples below use Bash / Zsh. Codex/Claude Code marketplace installation does not require a manual clone. The OpenCode 2.3.2 route below uses a source clone and local-directory configuration; running the platform or developing the plugin also requires a source checkout. The Qoder route below needs a source checkout too, because that App has no marketplace CLI.
+The terminal examples below use Bash / Zsh. Codex and Claude Code install from GitHub without a manual clone. OpenCode 2.3.2 and Qoder use a source checkout: OpenCode points at the plugin directory, and Qoder installs a ZIP because the App has no marketplace CLI. Running the platform or changing the plugin also uses a source checkout.
 
 ### 1. Install the Plugin
 
-After the repository is public, use the terminal commands below for Codex/Claude Code, the marketplace UI for Cursor, or the plugin ZIP you build from a checkout for Qoder. For testing before publication or modifying the plugin, use [developer installation from local source](installation.md#developer-installation).
+To change the plugin from a local checkout, use [developer installation from local source](installation.md#developer-installation).
 
 **Codex**
 
@@ -74,29 +74,19 @@ claude plugin marketplace add https://github.com/didi/helixharness.git
 claude plugin install helix@helixharness-marketplace
 ```
 
-**OpenCode (installation verified with 2.3.2)**
+**OpenCode (macOS, installation verified with 2.3.2)**
 
-Clone this repository and configure its absolute `helixharness/` subdirectory in project or global `opencode.json(c)`. Follow the [local-directory installation steps](installation.md#opencode-local-directory-installation-verified-with-232). Native `plugin add` does not install this repository layout in the verified client.
-
-**OpenCode Stable support (macOS, 2.3.2):** See the [support matrix](opencode-testing.md) for the current source candidate’s scope and boundaries. OpenCode 2.2.2 and 2.3.0 have automated compatibility coverage only.
-
-The plugin registers native `helix:<command>` commands, `helix-<skill>` method skills and `helix-<agent>` roles. Commands, native `skill` tool results, Skill mentions and native Skill activation bind the requesting session's repository. Unbound Skill content is blocked when session lookup or directory validation fails. On 2026-11-20, OpenCode 2.3.2 with DeepSeek completed one synthetic single-repository Init → Propose → Apply → Archive lifecycle, with operator confirmations and a controlled contract amendment. On 2026-11-23, OpenCode 2.3.2 with DeepSeek also completed assisted synthetic two-repository Workspace and standalone UT runs; UT classification validation and protected atomic publication were subsequently fixed and passed a fresh real-model UT run without corrective operator prompts. [Targeted real-model tests on synthetic Workspaces](../helixharness/opencode/tests/README.md#recovery-and-auxiliary-workflow-acceptance-2026-11-23) also verified native Apply and partial Archive cancellation followed by fresh-session recovery, plus dependent-dispatch blocking after an injected native context-hook failure. Full production-project acceptance, unattended protocol compliance and full TUI/desktop UI acceptance remain outstanding; see [targeted terminal UI acceptance](../helixharness/opencode/tests/README.md#targeted-terminal-ui-acceptance-2026-11-23) for the tested scope. Workspace Apply uses `helix-worker` for `may_delegate` RepoJobs and requires `experimental.subagent_depth >= 2`; independent reviewers remain read-only leaf jobs. Insufficient depth blocks the RepoJob rather than bypassing review.
-
-The adapter uses native tool/session hooks but provides no equivalent SessionStart/Stop/failure/session-end business guarantee. `scripts/task_plan.py` atomically updates the canonical `tasks.md`. Explicitly consented telemetry records stage facts and workflow traces only; native conversations, token usage and unobserved tool counts remain unavailable. `/helix:update` uses the existing confirmation protocol for clean source checkouts with an explicit Git upstream, pins the approved commit and only fast-forwards. Dirty, detached or package-managed copies are not automatically updated. Init merges `AGENTS.md` without `.opencode/` settings; plugin-level checks run existing project linters after successful native write/edit/patch. Shell changes still require explicit checks. The d-d2c Claude skill-scoped Stop/PreToolUse guards do not run; use its no-hook / `--bare` semantics while retaining user decisions, visual acceptance and completion checks.
-
-See the [OpenCode installation guide](../helixharness/hosts/opencode/installer.md) for setup and binding checks.
-
-After installation, open a new agent session in the application repository you want to develop. Check that the nine public HelixHarness commands are available. See the [Codex installation guide](../helixharness/hosts/codex/installer.md) or [Claude Code installation guide](../helixharness/hosts/claude-code/installer.md) for the host-specific setup.
+Clone the repository and add the absolute `helixharness/` directory to `plugins` in project or global `opencode.json(c)`. Follow the [local-directory installation steps](installation.md#opencode-local-directory-installation-verified-with-232). On the verified client, native `plugin add` does not install this repository layout. Capability limits, session binding, telemetry, updates and acceptance boundaries are in [OpenCode limits](platform-support.md#opencode-limits).
 
 **Cursor**
 
-Install `helix` through **Customize → helix → Install** after the release repository is available in your Cursor marketplace. Use the [marketplace setup and optional installation paths](installation.md#cursor-preview) for administrator setup, fixed-source configuration or managed Local installation. Reload the window and open a new Agent. Cursor's nine `/helix-{command}` Skills use the same arguments and business gates as the `/helix:*` examples below. Statistics require consent and current-session identity and may be partial. Native marketplace updates are managed by Cursor; `/helix-update` supports registered managed-local installations. See [support and verification boundaries](cursor-testing.md).
+A team administrator imports `https://github.com/didi/helixharness.git` through **Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo**. Install with **Customize → helix → Install**, reload the window, and open a new Agent. Cursor's nine `/helix-{command}` Skills use the same arguments and business gates as the `/helix:*` examples below. A searchable public Cursor Marketplace listing requires a separate submission. Statistics require consent and current-session identity and may be partial. Native marketplace updates are managed by Cursor; `/helix-update` supports registered managed-local installations. See [marketplace setup and optional paths](installation.md#cursor-preview) and [support boundaries](cursor-testing.md).
 
-**Qoder**
+**Qoder (preview, local ZIP)**
 
-Build the plugin ZIP from a checkout: run `python3 scripts/package_qoder_plugin.py` in the plugin directory, then use **Extensions → Install local plugin** in the App and pick `dist/helix-<version>.zip`, or ask the assistant to install that absolute path with the App installation tool. Packaging scope and the two install entries are described in [Qoder](installation.md#qoder); the full capability boundaries are in the [Qoder install contract](../helixharness/hosts/qoder/installer.md).
+From the plugin directory, run `python3 scripts/package_qoder_plugin.py`, then use **Extensions → Install local plugin** and pick `dist/helix-<version>.zip`, or ask the assistant to install that absolute path. Open a new session afterwards. Qoder exposes the nine public entries as `helix:<command>` skills. Statistics reporting is not wired up for this host, and `/helix:update` returns a blocked status. Packaging and the remaining boundaries are in [Qoder](installation.md#qoder) and the [Qoder install contract](../helixharness/hosts/qoder/installer.md).
 
-Review and trust the plugin hooks in the App, then open a new session: the manifest, skills, agents and plugin hooks load at session start, and a session that was already open keeps the plugin root it bound earlier. Qoder exposes the nine public entries as `helix:<command>` skills instead of slash commands, so the `/helix:*` examples below are invoked through those entries. The nine commands use the same arguments and business gates. Statistics reporting is not wired up for this host. Reinstalling a newer ZIP is the only upgrade path, and `/helix:update` returns a blocked status.
+After installation, open a new agent session in the application repository you want to develop. Check that the nine public HelixHarness commands are available. See the [Codex installation guide](../helixharness/hosts/codex/installer.md) or [Claude Code installation guide](../helixharness/hosts/claude-code/installer.md) for the host-specific setup.
 
 ### 2. Build Your First Feature
 
@@ -703,7 +693,7 @@ Project code is licensed under [Apache-2.0](../LICENSE). Third-party components 
 
 ## Feedback
 
-For community bugs use [GitHub Issues](https://github.com/didi/helixharness/issues) after publication. The optional skill below has **no default platform destination** and cannot send until one is configured.
+For community bugs use [GitHub Issues](https://github.com/didi/helixharness/issues). The optional skill below has **no default platform destination** and cannot send until one is configured.
 
 The [auxiliary feedback skill](../helixharness/skills/feedback/SKILL.md) submits HelixHarness usage issues independently of workflow commands and telemetry consent. Users can explicitly approve feedback while telemetry is disabled; enabling telemetry does not send feedback automatically.
 

@@ -55,11 +55,11 @@ Propose → Apply → Archive
 | 真实版本评测 | 平台依赖、可用的 Codex 执行环境、模型凭据、可访问的 Git 仓库，以及 Case 所需的构建与测试工具 |
 | 前端预览与视觉验证 | 项目自身的 Node.js、包管理器及浏览器工具；设计服务按实际使用情况配置 |
 
-下面的终端示例使用 Bash / Zsh。Codex/Claude Code 的市场安装无需先手动克隆源码；下方 OpenCode 2.3.2 安装步骤采用源码克隆与本地目录配置，运行平台或开发插件也需要源码副本。下文 Qoder 安装同样需要源码副本，因为该 App 没有等价的市场 CLI。
+下面的终端示例使用 Bash / Zsh。Codex 与 Claude Code 从 GitHub 安装，无需先手动克隆。OpenCode 2.3.2 与 Qoder 使用源码副本：OpenCode 指向插件目录，Qoder 安装 ZIP，因为该 App 没有市场 CLI。运行平台或修改插件同样使用源码副本。
 
 ### 1. 安装 HelixHarness 插件
 
-仓库公开后，Codex 和 Claude Code 使用下方对应终端命令，Cursor 使用市场界面安装，Qoder 使用从源码副本构建的插件 ZIP。发布前测试或修改插件时，使用[开发者安装（本地源码）](installation.md#developer-installation)。
+从本地副本修改插件时，使用[开发者安装（本地源码）](installation.md#developer-installation)。
 
 **Codex**
 
@@ -75,29 +75,19 @@ claude plugin marketplace add https://github.com/didi/helixharness.git
 claude plugin install helix@helixharness-marketplace
 ```
 
-**OpenCode（安装已在 2.3.2 验证）**
+**OpenCode（macOS，安装已在 2.3.2 验证）**
 
-克隆本仓库后，在项目或全局 `opencode.json(c)` 中配置 `helixharness/` 子目录的绝对路径。详见[本地目录安装步骤](installation.md#opencode-local-directory-installation-verified-with-232)。已验证客户端的原生 `plugin add` 不支持本仓库布局。
-
-**OpenCode Stable 支持（macOS、2.3.2）：** 当前源码候选的支持范围与边界见[支持矩阵](opencode-testing.md)。OpenCode 2.2.2、2.3.0 仅有自动化兼容覆盖。
-
-插件注册原生 `helix:<command>` 命令、`helix-<skill>` 方法 Skill 和 `helix-<agent>` 角色。命令、原生 `skill` 工具结果、Skill mention 与原生 Skill 激活均按请求会话绑定仓库目录；会话查询或目录校验失败时阻断未绑定的 Skill 正文。2026-11-20 已在 OpenCode 2.3.2 + DeepSeek 上完成一次合成单仓 Init → Propose → Apply → Archive 真实模型闭环，包含操作者确认和一次受控合同修订；2026-11-23 又完成了 OpenCode 2.3.2 + DeepSeek 的操作者辅助合成双仓 Workspace 与独立 UT 验证；后续已修复 UT 分类校验与原子发布保护，并通过无纠正提醒的真实模型复验。[合成 Workspace 的专项真实模型验证](../helixharness/opencode/tests/README.md#recovery-and-auxiliary-workflow-acceptance-2026-11-23)还覆盖了 Apply 与部分 Archive 原生取消后新会话恢复，以及注入原生 context hook 故障后阻断依赖派发。完整生产业务项目、无人干预时的协议遵守与完整 TUI/桌面 UI 验收仍未完成；已覆盖范围见[定向终端 UI 验收](../helixharness/opencode/tests/README.md#targeted-terminal-ui-acceptance-2026-11-23)。Workspace Apply 的 `may_delegate` RepoJob 使用 `helix-worker`，需要 `experimental.subagent_depth >= 2`；独立 reviewer 保持只读 leaf。深度不足时阻塞该 RepoJob，不得绕过评审。
-
-OpenCode 适配使用原生工具和会话 Hook，但未提供等价的 SessionStart/Stop/失败/会话结束业务保证。任务跟踪通过 `scripts/task_plan.py` 原子更新同一份 `tasks.md`。统计在明确授权后记录阶段事实和工作流轨迹，不采集原始会话，token 和未观察到的工具次数保持未知。`/helix:update` 对有明确 Git upstream 的干净源码安装执行既有确认协议，锁定 commit 并仅快进；有本地修改、游离版本或包管理安装时不自动更新。Init 合并 `AGENTS.md`，不创建 `.opencode/` settings；插件在原生 write/edit/patch 成功后执行已有项目巡检，shell 修改仍需显式检查。d-d2c 的 Claude skill-scoped Stop/PreToolUse guard 不执行，采用无 hook / `--bare` 语义，仍须遵守用户决策、视觉验收和完成门禁。
-
-安装与绑定检查见 [OpenCode 安装指南](../helixharness/hosts/opencode/installer.md)。
-
-安装后，在你要开发的业务仓库中新开宿主会话，确认能找到 `helixharness` 的九个公开命令。宿主适配说明见 [Codex 安装指南](../helixharness/hosts/codex/installer.md) 和 [Claude Code 安装指南](../helixharness/hosts/claude-code/installer.md)。
+克隆本仓库后，把 `helixharness/` 子目录的绝对路径写入项目或全局 `opencode.json(c)` 的 `plugins`。详见[本地目录安装步骤](installation.md#opencode-local-directory-installation-verified-with-232)。已验证客户端的原生 `plugin add` 不安装本仓库布局。会话绑定、统计、更新与验收边界见 [OpenCode 能力边界](platform-support.md#opencode-limits)。
 
 **Cursor**
 
-发行仓库已加入可访问的 Cursor 市场后，通过 **Customize → helix → Install** 安装。管理员配置、高级固定来源配置及托管 Local 安装见[市场安装与可选路径](installation.md#cursor-preview)。安装后重载窗口并新建 Agent。Cursor 的九个 `/helix-{command}` Skill 与下文 `/helix:*` 示例使用相同参数和业务门禁。统计需授权及本次会话身份，数据可能为 partial。原生市场更新由 Cursor 管理，`/helix-update` 支持已登记的托管 Local。详见[支持与验证边界](cursor-testing.md)。
+团队管理员通过 **Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo** 导入 `https://github.com/didi/helixharness.git`。用户在 **Customize → helix → Install** 安装，然后重载窗口并新建 Agent。Cursor 的九个 `/helix-{command}` Skill 与下文 `/helix:*` 示例使用相同参数和业务门禁。可搜索的公共 Cursor Marketplace 上架需要单独提交审核。统计需授权及本次会话身份，数据可能为 partial。原生市场更新由 Cursor 管理，`/helix-update` 支持已登记的托管 Local。详见[市场安装与可选路径](installation.md#cursor-preview)和[支持与验证边界](cursor-testing.md)。
 
-**Qoder**
+**Qoder（预览，本地 ZIP）**
 
-Qoder 通过源码副本构建的插件 ZIP 安装：在插件目录执行 `python3 scripts/package_qoder_plugin.py`，然后在 App 内选择 **扩展 → 安装本地插件** 并指定 `dist/helix-<version>.zip`，或让助手用 App 安装工具按该绝对路径安装。打包范围与两种安装入口见 [Qoder 安装流程](installation.md#qoder)，完整能力边界见 [Qoder 安装合同](../helixharness/hosts/qoder/installer.md)。
+在插件目录执行 `python3 scripts/package_qoder_plugin.py`，然后在 App 内选择 **扩展 → 安装本地插件** 并指定 `dist/helix-<version>.zip`，或让助手按该绝对路径安装。安装后新开会话。九个公共入口是 `helix:<command>` 形态的 Skill。本宿主未接入统计上报，`/helix:update` 返回阻断状态。打包范围与其余边界见 [Qoder 安装流程](installation.md#qoder) 和 [Qoder 安装合同](../helixharness/hosts/qoder/installer.md)。
 
-先在 App 内审阅并信任插件 hooks，再开启新会话：插件清单、skills、agents 与插件 hook 在会话启动时装载，已开启的会话仍沿用它先前绑定的插件根目录。Qoder 的九个公共入口是 `helix:<command>` 形态的 Skill 而非斜杠命令，因此下文 `/helix:*` 示例通过这些入口调用，参数和业务门禁完全相同。本宿主未接入统计上报。升级只能重新打包并安装新版 ZIP，`/helix:update` 会返回阻断状态。
+安装后，在你要开发的业务仓库中新开宿主会话，确认能找到 `helixharness` 的九个公开命令。宿主适配说明见 [Codex 安装指南](../helixharness/hosts/codex/installer.md) 和 [Claude Code 安装指南](../helixharness/hosts/claude-code/installer.md)。
 
 ### 2. 完成第一个需求
 
@@ -704,7 +694,7 @@ python -m ruff check web_ui eval bench evolution tests
 
 ## 问题反馈
 
-公开发布后普通社区问题直接走 [GitHub Issues](https://github.com/didi/helixharness/issues)。以下可选反馈功能默认没有平台地址；未配置目的地时保留入口，但不能发送。
+普通社区问题直接走 [GitHub Issues](https://github.com/didi/helixharness/issues)。以下可选反馈功能默认没有平台地址；未配置目的地时保留入口，但不能发送。
 
 [feedback 辅助 Skill](../helixharness/skills/feedback/SKILL.md) 用于提交 HelixHarness 自身的使用问题，独立于研发命令及统计授权：统计关闭时仍可由用户明确确认发送 feedback；开启统计不会自动发送反馈。
 

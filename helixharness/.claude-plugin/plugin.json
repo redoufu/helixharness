@@ -1,6 +1,6 @@
 {
   "name": "helix",
-  "description": "HelixHarness 面向 Claude Code、Codex、Cursor 与 OpenCode（预览）的研发工作流插件，提供命令与可复用技能。",
+  "description": "HelixHarness 面向 Claude Code 与 Codex 的研发工作流插件，提供命令与可复用技能。同一工作流也文档化支持 Cursor（团队市场导入）、OpenCode（macOS 2.3.2，本地目录）和 Qoder（预览，本地 ZIP，不从本市场分发）。",
   "author": {
     "name": "HelixHarness contributors"
   },

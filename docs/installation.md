@@ -8,11 +8,11 @@ Python 3.10+, Git and a plugin-capable Codex, Claude Code, Cursor, OpenCode inst
 
 The shared runtime supports macOS, native Windows and Linux; see [platform support and verification](platform-support.md). Windows Codex uses the PowerShell entrypoint, while Claude Code hooks require Git for Windows Bash. Cursor native acceptance currently covers macOS; Windows Cursor is outside this release's verified scope. Qoder's Host Kit contract tests run in the CI matrix, but the Qoder App has no Windows acceptance yet and only the POSIX hook launcher exists.
 
-Unless marked PowerShell, the examples use Bash/Zsh. `didi/helixharness` is the planned public repository; remote commands become usable after its publication. For testing before publication or modifying the plugin, use [developer installation](#developer-installation).
+Unless marked PowerShell, the examples use Bash/Zsh. Codex and Claude Code install from `https://github.com/didi/helixharness.git`. To change the plugin from a local checkout, use [developer installation](#developer-installation).
 
 This edition uses only the HelixHarness identifiers: `helix@helixharness-marketplace`, logical `/helix:*` commands (Cursor: `/helix-{command}`), `.helixharness/`, `helixharness.workspace.yaml`, and `HELIXHARNESS_*` environment variables. It does not recognize or migrate identifiers, configuration or runtime data from previous branding. Initialize a fresh application copy when validating this edition.
 
-## Install from GitHub after publication
+## Install from GitHub
 
 For Codex and Claude Code, run the following terminal commands. For Cursor, use the [marketplace flow](#cursor). For Qoder, build a local ZIP and install it through the App — see [Qoder](#qoder). These marketplace routes do not require a manual source clone:
 
@@ -30,7 +30,7 @@ claude plugin install helix@helixharness-marketplace
 
 ## OpenCode local-directory installation (verified with 2.3.2)
 
-The plugin package lives in this repository's `helixharness/` subdirectory. In the tested OpenCode 2.3.2 client, native `plugin add` accepts npm/Git package specifications, but not an absolute local directory or a Git subdirectory suffix. Clone the repository after publication (replace the destination placeholder), then configure the plugin directory:
+The plugin package lives in this repository's `helixharness/` subdirectory. In the tested OpenCode 2.3.2 client, native `plugin add` accepts npm/Git package specifications, but not an absolute local directory or a Git subdirectory suffix. Clone the repository (replace the destination placeholder), then configure the plugin directory:
 
 ```bash
 git clone https://github.com/didi/helixharness.git /absolute/path/to/helixharness-source
@@ -48,13 +48,7 @@ Merge this entry into the existing `plugins` array in project or global `opencod
 Use the directory containing the plugin's `package.json`, not the repository root or a single `.ts` file. This package has no runtime npm dependencies; an independent source copy loads without `node_modules` or `bun install`. Restart or reload OpenCode and open a new session after configuring it. These installation observations apply to 2.3.2; other client versions need their own verification.
 
 
-**OpenCode Stable support (macOS, 2.3.2):** See the [support matrix](opencode-testing.md) for the current source candidate’s scope and boundaries. OpenCode 2.2.2 and 2.3.0 have automated compatibility coverage only.
-
-The plugin registers native `helix:<command>` commands, `helix-<skill>` method skills and `helix-<agent>` roles. Commands, native `skill` tool results, Skill mentions and native Skill activation bind the requesting session's repository. Unbound Skill content is blocked when session lookup or directory validation fails. On 2026-11-20, OpenCode 2.3.2 with DeepSeek completed one synthetic single-repository Init → Propose → Apply → Archive lifecycle, with operator confirmations and a controlled contract amendment. On 2026-11-23, OpenCode 2.3.2 with DeepSeek also completed assisted synthetic two-repository Workspace and standalone UT runs; UT classification validation and protected atomic publication were subsequently fixed and passed a fresh real-model UT run without corrective operator prompts. [Targeted real-model tests on synthetic Workspaces](../helixharness/opencode/tests/README.md#recovery-and-auxiliary-workflow-acceptance-2026-11-23) also verified native Apply and partial Archive cancellation followed by fresh-session recovery, plus dependent-dispatch blocking after an injected native context-hook failure. Full production-project acceptance, unattended protocol compliance and full TUI/desktop UI acceptance remain outstanding; see [targeted terminal UI acceptance](../helixharness/opencode/tests/README.md#targeted-terminal-ui-acceptance-2026-11-23) for the tested scope. Workspace Apply uses `helix-worker` for `may_delegate` RepoJobs and requires `experimental.subagent_depth >= 2`; independent reviewers remain read-only leaf jobs. Insufficient depth blocks the RepoJob rather than bypassing review.
-
-The adapter uses native tool/session hooks but provides no equivalent SessionStart/Stop/failure/session-end business guarantee. `scripts/task_plan.py` atomically updates the canonical `tasks.md`. Explicitly consented telemetry records stage facts and workflow traces only; native conversations, token usage and unobserved tool counts remain unavailable. `/helix:update` uses the existing confirmation protocol for clean source checkouts with an explicit Git upstream, pins the approved commit and only fast-forwards. Dirty, detached or package-managed copies are not automatically updated. Init merges `AGENTS.md` without `.opencode/` settings; plugin-level checks run existing project linters after successful native write/edit/patch. Shell changes still require explicit checks. The d-d2c Claude skill-scoped Stop/PreToolUse guards do not run; use its no-hook / `--bare` semantics while retaining user decisions, visual acceptance and completion checks.
-
-See the [OpenCode installer](../helixharness/hosts/opencode/installer.md) for host-specific checks.
+**OpenCode Stable support (macOS, 2.3.2):** scope, session binding, telemetry, updates and acceptance boundaries are in [OpenCode limits](platform-support.md#opencode-limits). OpenCode 2.2.2 and 2.3.0 have automated compatibility coverage only. Host-specific checks are in the [OpenCode installer](../helixharness/hosts/opencode/installer.md).
 
 The repository root contains `.claude-plugin/marketplace.json`, whose `./helixharness` source points to the plugin. Codex and Claude Code consume this compatible marketplace format. OpenCode loads the configured local `helixharness/` package through its `package.json` export, `opencode/index.ts`. These installation routes do not install the platform.
 
@@ -62,7 +56,7 @@ Sources: [OpenAI plugin packaging](https://developers.openai.com/plugins/build/p
 
 ## Developer installation
 
-Use local source when developing the plugin or testing before publication. Download or clone the source, then run the following from the combined repository root containing both `helixharness/` and `helixharness-platform/`:
+Use a local checkout when developing the plugin. Download or clone the source, then run the following from the combined repository root containing both `helixharness/` and `helixharness-platform/`:
 
 ```bash
 export HELIXHARNESS_SOURCE="$(pwd)"
@@ -98,9 +92,9 @@ Run `/helix:init` (Cursor: `/helix-init`) in a Git repository root. For a new di
 
 ## Cursor
 
-Cursor desktop support uses `/helix-xxx` Skills and requires Python 3.10+, following the shared runtime contract. The default distribution route is a Cursor marketplace. After the release repository is available, a team administrator imports it through **Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo**. Users then open **Customize → helix → Install** and select project or user scope. Follow Cursor's repository-provider and account-permission prompts. Helix has the required marketplace manifests; a public Cursor Marketplace listing requires submission and review. See [Cursor's marketplace documentation](https://cursor.com/docs/plugins).
+Cursor desktop support uses `/helix-xxx` Skills and requires Python 3.10+, following the shared runtime contract. The default distribution route is a team Cursor marketplace. A team administrator imports `https://github.com/didi/helixharness.git` through **Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo**. Users then open **Customize → helix → Install** and select project or user scope. Follow Cursor's repository-provider and account-permission prompts. Helix has the required marketplace manifests; a public Cursor Marketplace listing requires submission and review. See [Cursor's marketplace documentation](https://cursor.com/docs/plugins).
 
-Cursor 桌面支持使用 `/helix-xxx` Skill，按共享运行时合同要求 Python 3.10+，默认通过 Cursor 市场分发。发行仓库可访问后，团队管理员通过 **Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo** 导入；用户在 **Customize → helix → Install** 选择项目或用户范围。仓库和账号权限按 Cursor 提示配置。Helix 已具备市场清单，公共市场上架需单独提交审核。
+Cursor 桌面支持使用 `/helix-xxx` Skill，按共享运行时合同要求 Python 3.10+，默认通过团队 Cursor 市场分发。团队管理员通过 **Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo** 导入 `https://github.com/didi/helixharness.git`；用户在 **Customize → helix → Install** 选择项目或用户范围。仓库和账号权限按 Cursor 提示配置。Helix 已具备市场清单，公共市场上架需单独提交审核。
 
 Reload the window, start a new Agent and select `/helix-status` from `/helix-` completion. Verify the selected plugin root and runtime preflight, then use `/helix-init` in the application repository. The nine command names and arguments follow the shared workflow contracts. Existing native acceptance covers a fixed remote source; the general marketplace UI flow remains an accepted verification gap for this release.
 
@@ -176,13 +170,9 @@ Use the host's plugin management to uninstall `helix@helixharness-marketplace`; 
 
 需要 Python 3.10+、Git，以及支持插件的 Codex、Claude Code、Cursor、OpenCode（macOS、2.3.2；见[支持矩阵](opencode-testing.md)）或 Qoder。Cursor 使用上面的 [Cursor 独立安装流程](#cursor-preview)，Qoder 使用上面的 [Qoder 本地 ZIP 安装流程](#qoder)。先确保宿主已完成登录或模型配置，能够正常使用。平台不是安装插件的前置条件。共享运行时的 Windows 支持不代表 Windows Cursor 已完成验收；Cursor 实机验收目前覆盖 macOS。Qoder 的 Host Kit 契约测试已进入 CI 矩阵，但 Qoder App 尚未完成 Windows 实机验收，且只提供 POSIX hook 启动器。
 
-**OpenCode Stable 支持（macOS、2.3.2）：** 当前源码候选的支持范围与边界见[支持矩阵](opencode-testing.md)。OpenCode 2.2.2、2.3.0 仅有自动化兼容覆盖。
+**OpenCode Stable 支持（macOS、2.3.2）：** 支持范围、会话绑定、统计、更新与验收边界见 [OpenCode 能力边界](platform-support.md#opencode-limits)。OpenCode 2.2.2、2.3.0 仅有自动化兼容覆盖。
 
-插件注册原生 `helix:<command>` 命令、`helix-<skill>` 方法 Skill 和 `helix-<agent>` 角色。命令、原生 `skill` 工具结果、Skill mention 与原生 Skill 激活均按请求会话绑定仓库目录；会话查询或目录校验失败时阻断未绑定的 Skill 正文。2026-11-20 已在 OpenCode 2.3.2 + DeepSeek 上完成一次合成单仓 Init → Propose → Apply → Archive 真实模型闭环，包含操作者确认和一次受控合同修订；2026-11-23 又完成了 OpenCode 2.3.2 + DeepSeek 的操作者辅助合成双仓 Workspace 与独立 UT 验证；后续已修复 UT 分类校验与原子发布保护，并通过无纠正提醒的真实模型复验。[合成 Workspace 的专项真实模型验证](../helixharness/opencode/tests/README.md#recovery-and-auxiliary-workflow-acceptance-2026-11-23)还覆盖了 Apply 与部分 Archive 原生取消后新会话恢复，以及注入原生 context hook 故障后阻断依赖派发。完整生产业务项目、无人干预时的协议遵守与完整 TUI/桌面 UI 验收仍未完成；已覆盖范围见[定向终端 UI 验收](../helixharness/opencode/tests/README.md#targeted-terminal-ui-acceptance-2026-11-23)。Workspace Apply 的 `may_delegate` RepoJob 使用 `helix-worker`，需要 `experimental.subagent_depth >= 2`；独立 reviewer 保持只读 leaf。深度不足时阻塞该 RepoJob，不得绕过评审。
-
-OpenCode 适配使用原生工具和会话 Hook，但未提供等价的 SessionStart/Stop/失败/会话结束业务保证。任务跟踪通过 `scripts/task_plan.py` 原子更新同一份 `tasks.md`。统计在明确授权后记录阶段事实和工作流轨迹，不采集原始会话，token 和未观察到的工具次数保持未知。`/helix:update` 对有明确 Git upstream 的干净源码安装执行既有确认协议，锁定 commit 并仅快进；有本地修改、游离版本或包管理安装时不自动更新。Init 合并 `AGENTS.md`，不创建 `.opencode/` settings；插件在原生 write/edit/patch 成功后执行已有项目巡检，shell 修改仍需显式检查。d-d2c 的 Claude skill-scoped Stop/PreToolUse guard 不执行，采用无 hook / `--bare` 语义，仍须遵守用户决策、视觉验收和完成门禁。
-
-正式发布后，Codex 与 Claude Code 使用上面的 GitHub 安装命令，Cursor 使用市场界面流程，这些市场安装方式无需先手动克隆源码。Qoder 通过 App 安装本地 ZIP：克隆本仓库，在 `helixharness/` 内运行 `python3 scripts/package_qoder_plugin.py` 生成 `dist/helix-<version>.zip`，再由 Qoder 扩展面板或 `qoder-settings.install_extension` 完成安装，之后在 App 内审阅并信任 hooks、新开一个会话；升级须重新打包并安装新版 ZIP，同一会话不会刷新已绑定的 `plugin_root`。OpenCode 的安装已在 2.3.2 验证：按[本地目录安装步骤](#opencode-local-directory-installation-verified-with-232)先克隆本仓库，再将 `helixharness/` 子目录的绝对路径加入项目或全局 `opencode.json(c)` 的 `plugins`；保留已有配置和其他插件，无需 `bun install`，随后重启或重新加载并新开会话。该版本原生 `plugin add` 不接受绝对本地目录或 Git 子目录后缀；其他版本须另行核验。发布前测试或修改插件时，使用[开发者安装（本地源码）](#developer-installation)：先下载或克隆源码；Codex/Claude Code 从**包含两个子项目的根目录**添加本地市场，OpenCode 继续使用上述本地目录配置。根市场指向 `./helixharness`，不会安装平台。独立插件副本仍可添加插件目录本身；同名市场只保留一个来源。
+Codex 与 Claude Code 使用上面的 GitHub 安装命令。Cursor 由团队管理员把 `https://github.com/didi/helixharness.git` 导入团队市场后，用户在市场界面安装。这些市场安装方式无需先手动克隆源码。Qoder 通过 App 安装本地 ZIP：克隆本仓库，在 `helixharness/` 内运行 `python3 scripts/package_qoder_plugin.py` 生成 `dist/helix-<version>.zip`，再由 Qoder 扩展面板或 `qoder-settings.install_extension` 完成安装，之后在 App 内审阅并信任 hooks、新开一个会话；升级须重新打包并安装新版 ZIP，同一会话不会刷新已绑定的 `plugin_root`。OpenCode 的安装已在 2.3.2 验证：按[本地目录安装步骤](#opencode-local-directory-installation-verified-with-232)克隆本仓库，再将 `helixharness/` 子目录的绝对路径加入项目或全局 `opencode.json(c)` 的 `plugins`；保留已有配置和其他插件，无需 `bun install`，随后重启或重新加载并新开会话。该版本原生 `plugin add` 不接受绝对本地目录或 Git 子目录后缀；其他版本须另行核验。修改插件时，使用[开发者安装（本地源码）](#developer-installation)：先下载或克隆源码；Codex/Claude Code 从**包含两个子项目的根目录**添加本地市场，OpenCode 继续使用上述本地目录配置。根市场指向 `./helixharness`，不会安装平台。独立插件副本仍可添加插件目录本身；同名市场只保留一个来源。
 
 安装后新开会话，确认九个命令可见；Claude Code/Codex/Cursor 检查插件 hooks 已审阅并实际执行，Qoder 在扩展面板审阅插件 hooks，OpenCode 检查命令展开后的当前仓库/会话 Host Context 绑定，再在业务仓库运行 `/helix:init`（Cursor 为 `/helix-init`，Qoder 亦为 `/helix:init`，来源是 `hosts/qoder/skills/` 薄入口）并检查项目文档及宿主支持的项目 hooks（OpenCode 不生成项目 hooks）。单仓 Init 还需检查非空的 `docs/harness/index.md`、`docs/knowledge/index.md`、`docs/knowledge/project-context.md` 及对应项目类型要求的其他产物，不能只看“已完成”回复。若出现 `plugin_source_mismatch`，先核对市场来源与当前安装插件，选定正确来源并新开会话，避免混用其他 checkout 或缓存版本。Claude Code/Codex 更新使用 `/helix:update`；本地来源需先自行更新源码，不能把版本识别成功当作已完成跨版本升级。Cursor 在 macOS/Linux 上使用 `/helix-update` 升级已登记的 Helix 托管本地安装，复用检查、确认与一次性授权协议；手工副本和原生市场安装仍通过原安装方式更新。Qoder 的 `plugin_update` 声明为 `unsupported`，`/helix:update` 返回阻断，升级须重新打包并安装新版 ZIP；重跑 `/helix:init` 时 Qoder 的 Host Kit 会按 `--linter` 参数与脚本路径识别自家 handler，自动收敛旧版本目录与不同路径写法留下的重复条目。
 
