@@ -1,7 +1,7 @@
 # 安装与更新
 
-完整步骤见[安装指南](../../../docs/installation.md)。当前单仓源码使用插件目录的绝对路径；
-公开发布后也可使用 `https://github.com/didi/helixharness.git`，记为 `HELIXHARNESS_SOURCE`。
+完整步骤见[安装指南](../../../docs/installation.md)。克隆 `https://github.com/didi/helixharness.git`，
+将插件目录的绝对路径作为安装位置。本地开发时，当前单仓源码同样使用插件目录的绝对路径。
 OpenCode V2 使用插件包根目录（本仓库的 `helixharness/`）中的 `package.json` 和
 `opencode/index.ts`。
 
@@ -37,7 +37,7 @@ OpenCode 2.3.2 + DeepSeek 上完成一次合成单仓 Init → Propose → Apply
 接受 npm/Git 包 spec，不接受绝对本地目录，也不解析 Git 子目录后缀；不能用该命令直接安装
 本仓库布局。其他客户端版本需要另行核验。
 
-公开发布后，先克隆源码；将以下目的目录占位值替换成你选择的路径：
+先克隆源码；将以下目的目录占位值替换成你选择的路径：
 
 ```bash
 git clone https://github.com/didi/helixharness.git /absolute/path/to/helixharness-source
